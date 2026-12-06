@@ -109,49 +109,84 @@ main{padding:20px}
 </section>
 </main>
 </div>
-<script>
-const input=document.getElementById("taskInput");
-const list=document.getElementById("taskList");
-let total=0,completed=0;
-function updateStats(){
-document.getElementById("total").textContent=total;
-document.getElementById("completed").textContent=completed;
-document.getElementById("percentage").textContent="%"+(total?Math.round(completed/total*100):0);
+const input = document.getElementById("taskInput");
+const list = document.getElementById("taskList");
+
+let tasks = JSON.parse(localStorage.getItem("studyflow_tasks")) || [];
+
+function saveTasks() {
+  localStorage.setItem("studyflow_tasks", JSON.stringify(tasks));
 }
-function addTask(){
-const value=input.value.trim();
-if(!value)return;
-const item=document.createElement("div");
-item.className="task";
-const name=document.createElement("span");
-name.textContent=value;
-const actions=document.createElement("div");
-actions.className="task-actions";
-const finish=document.createElement("button");
-finish.textContent="✓";
-finish.onclick=()=>{
-if(item.classList.contains("done"))return;
-item.classList.add("done");
-completed++;
-updateStats();
-};
-const remove=document.createElement("button");
-remove.textContent="×";
-remove.onclick=()=>{
-if(item.classList.contains("done"))completed--;
-total--;
-item.remove();
-updateStats();
-};
-actions.append(finish,remove);
-item.append(name,actions);
-list.append(item);
-total++;
-input.value="";
-updateStats();
+
+function updateStats() {
+  const total = tasks.length;
+  const completed = tasks.filter(task => task.done).length;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("completed").textContent = completed;
+
+  const percentage = total === 0 ? 0 : Math.round(completed / total * 100);
+  document.getElementById("percentage").textContent = "%" + percentage;
 }
-document.getElementById("addButton").addEventListener("click",addTask);
-input.addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});
-</script>
+
+function renderTasks() {
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const item = document.createElement("div");
+    item.className = "task" + (task.done ? " done" : "");
+
+    const name = document.createElement("span");
+    name.textContent = task.name;
+
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    const finish = document.createElement("button");
+    finish.textContent = "✓";
+    finish.onclick = () => {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      renderTasks();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.onclick = () => {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    };
+
+    actions.append(finish, remove);
+    item.append(name, actions);
+    list.append(item);
+  });
+
+  updateStats();
+}
+
+function addTask() {
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  tasks.push({
+    name: value,
+    done: false
+  });
+
+  input.value = "";
+  saveTasks();
+  renderTasks();
+}
+
+document.getElementById("addButton").addEventListener("click", addTask);
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") addTask();
+});
+
+renderTasks();
 </body>
 </html>
