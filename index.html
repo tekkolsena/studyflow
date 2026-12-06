@@ -198,6 +198,20 @@ const lessonList = document.querySelector("#lessons .subjects");
 const lessonAddButton = document.getElementById("lessonAddButton");
 
 let lessons = JSON.parse(localStorage.getItem("studyflow_lessons")) || [];
+    if (lessons.length === 0) {
+  lessons = [
+    "📘 Matematik",
+    "🧪 Kimya",
+    "🧬 Biyoloji",
+    "💻 Bilişim",
+    "🌍 Coğrafya",
+    "📖 Edebiyat",
+    "⚡ Fizik",
+    "🇬🇧 İngilizce",
+    "📕 Din Kültürü"
+  ];
+  localStorage.setItem("studyflow_lessons", JSON.stringify(lessons));
+    }
 
 function saveLessons() {
   localStorage.setItem("studyflow_lessons", JSON.stringify(lessons));
