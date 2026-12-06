@@ -193,6 +193,53 @@ input.addEventListener("keydown", event => {
 });
 
 renderTasks(); 
+    const lessonInput = document.getElementById("lessonInput");
+const lessonList = document.querySelector("#lessons .subjects");
+const lessonAddButton = document.getElementById("lessonAddButton");
+
+let lessons = JSON.parse(localStorage.getItem("studyflow_lessons")) || [];
+
+function saveLessons() {
+  localStorage.setItem("studyflow_lessons", JSON.stringify(lessons));
+}
+
+function renderLessons() {
+  lessonList.innerHTML = "";
+
+  lessons.forEach((lesson, index) => {
+    const item = document.createElement("div");
+    item.className = "subject";
+    item.textContent = lesson;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Sil";
+    remove.onclick = () => {
+      lessons.splice(index, 1);
+      saveLessons();
+      renderLessons();
+    };
+
+    item.appendChild(remove);
+    lessonList.appendChild(item);
+  });
+}
+
+function addLesson() {
+  const value = lessonInput.value.trim();
+  if (!value) return;
+
+  lessons.push(value);
+  lessonInput.value = "";
+  saveLessons();
+  renderLessons();
+}
+
+lessonAddButton.addEventListener("click", addLesson);
+lessonInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") addLesson();
+});
+
+renderLessons();
 </script>
 </body>
 </html>
