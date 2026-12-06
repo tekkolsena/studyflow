@@ -120,6 +120,18 @@ main{padding:20px}
   <div class="card"><small>Sınav Sayısı</small><h2 id="statExams">0</h2></div>
 </div>
   </section>
+  <section class="section" id="videos">
+<h2 class="section-title">🎬 Video Takibim</h2>
+
+<div class="task-area">
+  <input id="videoName" placeholder="Video adı...">
+  <input id="videoLesson" placeholder="Ders adı...">
+  <input id="videoLink" placeholder="Video bağlantısı...">
+  <button id="videoAddButton">Video Ekle</button>
+</div>
+
+<div id="videoList"></div>
+  </section>
 <section class="section" id="assistant">
 <h2 class="section-title">✧ AI Asistan</h2>
 <div class="card"><p>Akıllı çalışma asistanın yakında burada!</p></div>
@@ -340,6 +352,87 @@ renderExams();
 }
 
 updateDetailedStats();
+    const videoName = document.getElementById("videoName");
+const videoLesson = document.getElementById("videoLesson");
+const videoLink = document.getElementById("videoLink");
+const videoList = document.getElementById("videoList");
+const videoAddButton = document.getElementById("videoAddButton");
+
+let videos = JSON.parse(localStorage.getItem("studyflow_videos")) || [];
+
+function saveVideos() {
+  localStorage.setItem("studyflow_videos", JSON.stringify(videos));
+}
+
+function renderVideos() {
+  videoList.innerHTML = "";
+
+  videos.forEach((video, index) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = video.name;
+
+    const lesson = document.createElement("p");
+    lesson.textContent = "Ders: " + video.lesson;
+
+    const status = document.createElement("p");
+    status.textContent = video.done ? "Tamamlandı ✓" : "İzlenecek";
+
+    const finish = document.createElement("button");
+    finish.textContent = video.done ? "Geri Al" : "Tamamlandı";
+    finish.onclick = () => {
+      videos[index].done = !videos[index].done;
+      saveVideos();
+      renderVideos();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "Sil";
+    remove.onclick = () => {
+      videos.splice(index, 1);
+      saveVideos();
+      renderVideos();
+    };
+
+    item.append(title, lesson, status);
+
+    if (video.link) {
+      const link = document.createElement("a");
+      link.href = video.link;
+      link.textContent = "Videoyu Aç";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.appendChild(link);
+    }
+
+    item.append(finish, remove);
+    videoList.appendChild(item);
+  });
+}
+
+function addVideo() {
+  const name = videoName.value.trim();
+  const lesson = videoLesson.value.trim();
+  const link = videoLink.value.trim();
+
+  if (!name || !lesson) {
+    alert("Video adı ve ders adını gir!");
+    return;
+  }
+
+  videos.push({ name, lesson, link, done: false });
+  saveVideos();
+  renderVideos();
+
+  videoName.value = "";
+  videoLesson.value = "";
+  videoLink.value = "";
+}
+
+videoAddButton.addEventListener("click", addVideo);
+renderVideos();
 </script>
 </body>
 </html>
