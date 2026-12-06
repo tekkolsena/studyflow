@@ -447,6 +447,68 @@ function addVideo() {
 
 videoAddButton.addEventListener("click", addVideo);
 renderVideos();
+   const noteTitle = document.getElementById("noteTitle");
+const noteLesson = document.getElementById("noteLesson");
+const noteContent = document.getElementById("noteContent");
+const noteList = document.getElementById("noteList");
+const noteAddButton = document.getElementById("noteAddButton");
+
+let notes = JSON.parse(localStorage.getItem("studyflow_notes")) || [];
+
+function saveNotes() {
+  localStorage.setItem("studyflow_notes", JSON.stringify(notes));
+}
+
+function renderNotes() {
+  noteList.innerHTML = "";
+
+  notes.forEach((note, index) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = note.title;
+
+    const lesson = document.createElement("p");
+    lesson.textContent = "Ders: " + note.lesson;
+
+    const content = document.createElement("p");
+    content.textContent = note.content;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Sil";
+    remove.onclick = () => {
+      notes.splice(index, 1);
+      saveNotes();
+      renderNotes();
+    };
+
+    item.append(title, lesson, content, remove);
+    noteList.appendChild(item);
+  });
+}
+
+function addNote() {
+  const title = noteTitle.value.trim();
+  const lesson = noteLesson.value.trim();
+  const content = noteContent.value.trim();
+
+  if (!title || !lesson || !content) {
+    alert("Lütfen tüm alanları doldur!");
+    return;
+  }
+
+  notes.push({ title, lesson, content });
+  saveNotes();
+  renderNotes();
+
+  noteTitle.value = "";
+  noteLesson.value = "";
+  noteContent.value = "";
+}
+
+noteAddButton.addEventListener("click", addNote);
+renderNotes();
 </script>
 </body>
 </html>
