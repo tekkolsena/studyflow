@@ -260,6 +260,60 @@ lessonInput.addEventListener("keydown", event => {
 });
 
 renderLessons();
+    const examName = document.getElementById("examName");
+const examDate = document.getElementById("examDate");
+const examList = document.getElementById("examList");
+const examAddButton = document.getElementById("examAddButton");
+
+let exams = JSON.parse(localStorage.getItem("studyflow_exams")) || [];
+
+function saveExams() {
+  localStorage.setItem("studyflow_exams", JSON.stringify(exams));
+}
+
+function renderExams() {
+  examList.innerHTML = "";
+
+  exams.forEach((exam, index) => {
+    const item = document.createElement("div");
+    item.className = "task";
+
+    const info = document.createElement("span");
+    info.textContent = exam.name + " - " + exam.date;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Sil";
+
+    remove.onclick = () => {
+      exams.splice(index, 1);
+      saveExams();
+      renderExams();
+    };
+
+    item.append(info, remove);
+    examList.append(item);
+  });
+}
+
+function addExam() {
+  const name = examName.value.trim();
+  const date = examDate.value;
+
+  if (!name || !date) {
+    alert("Lütfen sınav adı ve tarihini gir!");
+    return;
+  }
+
+  exams.push({ name, date });
+  saveExams();
+  renderExams();
+
+  examName.value = "";
+  examDate.value = "";
+}
+
+examAddButton.addEventListener("click", addExam);
+renderExams();
 </script>
 </body>
 </html>
