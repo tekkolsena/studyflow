@@ -321,6 +321,25 @@ function addExam() {
 
 examAddButton.addEventListener("click", addExam);
 renderExams();
+    function updateDetailedStats() {
+  const savedTasks = JSON.parse(localStorage.getItem("studyflow_tasks")) || [];
+  const savedLessons = JSON.parse(localStorage.getItem("studyflow_lessons")) || [];
+  const savedExams = JSON.parse(localStorage.getItem("studyflow_exams")) || [];
+
+  const total = savedTasks.length;
+  const completed = savedTasks.filter(task => task.done).length;
+  const pending = total - completed;
+  const percentage = total === 0 ? 0 : Math.round(completed / total * 100);
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statCompleted").textContent = completed;
+  document.getElementById("statPending").textContent = pending;
+  document.getElementById("statPercentage").textContent = "%" + percentage;
+  document.getElementById("statLessons").textContent = savedLessons.length;
+  document.getElementById("statExams").textContent = savedExams.length;
+}
+
+updateDetailedStats();
 </script>
 </body>
 </html>
