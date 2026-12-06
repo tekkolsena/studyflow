@@ -1,25 +1,157 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head> <link rel="stylesheet" href="./
-           style.css">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyFlow</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1020;color:#f5f3ff;font-family:Arial,sans-serif}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#15182b;padding:30px 20px;flex-shrink:0}
+.logo{font-size:26px;font-weight:bold;color:#b9a5ff;margin-bottom:40px}
+.nav a{display:block;padding:15px;margin-bottom:10px;border-radius:12px;color:#aaaac4;text-decoration:none}
+.nav a:hover,.nav a.active{background:#30294d;color:#c7b7ff}
+main{flex:1;min-width:0;padding:35px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.profile{background:#24233c;padding:12px 18px;border-radius:12px;color:#c7b7ff}
+.welcome{background:linear-gradient(120deg,#59418c,#292b59);padding:35px;border-radius:20px;margin-bottom:30px}
+.welcome h2{margin-bottom:12px}
+.welcome p{color:#ded7ff}
+.section{margin-bottom:35px;scroll-margin-top:20px}
+.section-title{font-size:21px;margin-bottom:18px}
+.cards,.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card,.subject{background:#191d32;border:1px solid #2c304c;padding:23px;border-radius:16px}
+.card small{color:#aaaac4}
+.card h2{color:#c3afff;font-size:30px;margin:15px 0}
+.subject{background:#20243a;color:#d5caff}
+.task-area{display:flex;gap:10px;margin-bottom:18px}
+input{flex:1;min-width:0;padding:14px;background:#222740;border:1px solid #414565;border-radius:10px;color:white}
+button{background:#ad98f5;color:#171329;border:0;padding:13px 20px;border-radius:10px;font-weight:bold;cursor:pointer}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#20243a;padding:15px;border-radius:12px;margin-bottom:10px}
+.task.done span{text-decoration:line-through;color:#85859f}
+.task-actions{display:flex;gap:6px}
+.task button{padding:8px 12px}
+@media(max-width:750px){
+.layout{flex-direction:column}
+.sidebar{width:100%;padding:20px}
+.logo{margin-bottom:18px}
+.nav{display:flex;overflow-x:auto;gap:5px}
+.nav a{white-space:nowrap;padding:12px}
+main{padding:20px}
+.cards,.subjects{grid-template-columns:1fr}
+}
+</style>
 </head>
-<body> 
-
-    <h1>✦ StudyFlow</h1>
-
-    <h2>Öğrenci Paneli</h2>
-
-    <p>Merhaba! Bugünkü hedeflerine hazır mısın?</p>
-
-    <h3>Görevlerim</h3>
-
-    <input type="text" placeholder="Yeni görevini yaz">
-
-    <button>Görev Ekle</button>
-    <ul id="taskList"></ul>
-    <script src="script.js"></script>
-</body> 
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo">✦ StudyFlow</div>
+<nav class="nav">
+<a href="#home" class="active">⌂ Ana Sayfa</a>
+<a href="#lessons">▣ Derslerim</a>
+<a href="#tasks">✓ Görevlerim</a>
+<a href="#calendar">▦ Sınav Takvimi</a>
+<a href="#stats">▤ İstatistikler</a>
+<a href="#assistant">✧ AI Asistan</a>
+</nav>
+</aside>
+<main>
+<div class="top">
+<h1>Öğrenci Paneli</h1>
+<div class="profile">✦ Öğrenci</div>
+</div>
+<section class="section" id="home">
+<div class="welcome">
+<h2>Merhaba! 👋</h2>
+<p>StudyFlow'a hoş geldin. Bugün hedeflerine ulaşmak için güzel bir gün!</p>
+</div>
+<h2 class="section-title">Genel Bakış</h2>
+<div class="cards">
+<div class="card"><small>Toplam Görev</small><h2 id="total">0</h2><p>Oluşturduğun görevler</p></div>
+<div class="card"><small>Tamamlanan Görev</small><h2 id="completed">0</h2><p>Başarıların</p></div>
+<div class="card"><small>Başarı Oranı</small><h2 id="percentage">%0</h2><p>Görev ilerlemen</p></div>
+</div>
+</section>
+<section class="section" id="lessons">
+<h2 class="section-title">📚 Derslerim</h2>
+<div class="subjects">
+<div class="subject">📘 Matematik</div>
+<div class="subject">🧪 Kimya</div>
+<div class="subject">🧬 Biyoloji</div>
+<div class="subject">💻 Bilişim</div>
+<div class="subject">🌍 Coğrafya</div>
+<div class="subject">📖 Edebiyat</div>
+<div class="subject">⚡ Fizik</div>
+<div class="subject">🇬🇧 İngilizce</div>
+<div class="subject">📕 Din Kültürü</div>
+</div>
+</section>
+<section class="section" id="tasks">
+<h2 class="section-title">✓ Görevlerim</h2>
+<div class="task-area">
+<input id="taskInput" placeholder="Yeni görevini yaz...">
+<button id="addButton">Ekle</button>
+</div>
+<div id="taskList"></div>
+</section>
+<section class="section" id="calendar">
+<h2 class="section-title">📅 Sınav Takvimi</h2>
+<div class="card"><p>Sınavlarını ve önemli tarihlerini burada takip edebilirsin.</p></div>
+</section>
+<section class="section" id="stats">
+<h2 class="section-title">📊 İstatistikler</h2>
+<div class="card"><p>Çalışma ilerlemeni takip et.</p></div>
+</section>
+<section class="section" id="assistant">
+<h2 class="section-title">✧ AI Asistan</h2>
+<div class="card"><p>Akıllı çalışma asistanın yakında burada!</p></div>
+</section>
+</main>
+</div>
+<script>
+const input=document.getElementById("taskInput");
+const list=document.getElementById("taskList");
+let total=0,completed=0;
+function updateStats(){
+document.getElementById("total").textContent=total;
+document.getElementById("completed").textContent=completed;
+document.getElementById("percentage").textContent="%"+(total?Math.round(completed/total*100):0);
+}
+function addTask(){
+const value=input.value.trim();
+if(!value)return;
+const item=document.createElement("div");
+item.className="task";
+const name=document.createElement("span");
+name.textContent=value;
+const actions=document.createElement("div");
+actions.className="task-actions";
+const finish=document.createElement("button");
+finish.textContent="✓";
+finish.onclick=()=>{
+if(item.classList.contains("done"))return;
+item.classList.add("done");
+completed++;
+updateStats();
+};
+const remove=document.createElement("button");
+remove.textContent="×";
+remove.onclick=()=>{
+if(item.classList.contains("done"))completed--;
+total--;
+item.remove();
+updateStats();
+};
+actions.append(finish,remove);
+item.append(name,actions);
+list.append(item);
+total++;
+input.value="";
+updateStats();
+}
+document.getElementById("addButton").addEventListener("click",addTask);
+input.addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});
+</script>
+</body>
 </html>
